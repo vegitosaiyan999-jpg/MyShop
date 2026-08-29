@@ -14,15 +14,69 @@ interface Props {
   children: ReactNode;
 }
 
+/**
+ * Pulsing highlight frame drawn on a searched-for shelf.
+ * Rendered in the zone's local (rotated) rack space, so it sits exactly on
+ * the real shelf geometry. Pure basic materials → always readable.
+ */
+function ShelfGlow({ y, w, d }: { y: number; w: number; d: number }) {
+  const mat = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame(({ clock }) => {
+    if (mat.current)
+      mat.current.opacity =
+        0.32 + 0.3 * (0.5 + 0.5 * Math.sin(clock.elapsedTime * 4.2));
+  });
+  const t = 0.04;
+  const bar = "#ffcf5e";
+  return (
+    <group position={[0, y + 0.045, 0]}>
+      <mesh position={[0, 0, d / 2]}>
+        <boxGeometry args={[w, t * 1.4, t]} />
+        <meshBasicMaterial color={bar} />
+      </mesh>
+      <mesh position={[0, 0, -d / 2]}>
+        <boxGeometry args={[w, t * 1.4, t]} />
+        <meshBasicMaterial color={bar} />
+      </mesh>
+      <mesh position={[-w / 2, 0, 0]}>
+        <boxGeometry args={[t, t * 1.4, d]} />
+        <meshBasicMaterial color={bar} />
+      </mesh>
+      <mesh position={[w / 2, 0, 0]}>
+        <boxGeometry args={[t, t * 1.4, d]} />
+        <meshBasicMaterial color={bar} />
+      </mesh>
+      <mesh position={[0, -0.01, 0]}>
+        <boxGeometry args={[w - 0.06, 0.014, d - 0.06]} />
+        <meshBasicMaterial
+          ref={mat}
+          color="#ffc84a"
+          transparent
+          opacity={0.5}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 export function InteractiveZone({ zone, rotY = 0, children }: Props) {
   const selected = useShopStore((s) => s.selectedId === zone.id);
   const hovered = useShopStore((s) => s.hoveredId === zone.id);
   const toggleSelect = useShopStore((s) => s.toggleSelect);
   const hover = useShopStore((s) => s.hover);
+  const focusRequest = useShopStore((s) => s.focusRequest);
   useCursor(hovered);
 
   const { w, h, d } = zone.bounds;
   const baseY = zone.position.y - h / 2;
+  const focusedShelf =
+    focusRequest && focusRequest.zoneId === zone.id
+      ? zone.shelves.find((s) => s.id === focusRequest.shelfId)
+      : undefined;
+  const oddRotation = Math.round(rotY / (Math.PI / 2)) % 2 !== 0;
+  const glowW = (oddRotation ? d : w) - 0.14;
+  const glowD = (oddRotation ? w : d) - 0.1;
   const r = Math.max(w, d) / 2 + 0.22;
 
   const edges = useMemo(
@@ -66,6 +120,13 @@ export function InteractiveZone({ zone, rotY = 0, children }: Props) {
       onPointerOut={() => hover(null)}
     >
       <group rotation={[0, rotY, 0]}>{children}</group>
+
+      {/* Phase 2 — exact shelf highlight for "Show Location" */}
+      {focusedShelf && (
+        <group rotation={[0, rotY, 0]}>
+          <ShelfGlow y={focusedShelf.y - baseY} w={glowW} d={glowD} />
+        </group>
+      )}
 
       {(selected || hovered) && (
         <>

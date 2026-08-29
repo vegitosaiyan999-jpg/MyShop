@@ -62,8 +62,8 @@ export function CanvasHud() {
         }}
       />
 
-      {/* top chip — hovered / selected zone */}
-      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+      {/* top chip — hovered / selected zone (pushed below the mobile search bar) */}
+      <div className="absolute top-16 md:top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
         {chipZone ? (
           <div
             key={chipZone.id}
@@ -87,7 +87,7 @@ export function CanvasHud() {
 
       {/* intro toast */}
       {intro && (
-        <div className="absolute top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none anim-fade-up w-max max-w-[92%]">
+        <div className="absolute top-[104px] md:top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none anim-fade-up w-max max-w-[92%]">
           <div className="rounded-lg border border-marigold-600/40 bg-pine-900/90 px-3.5 py-2 text-xs text-marigold-300 shadow-xl flex items-center gap-2">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden>
               <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />

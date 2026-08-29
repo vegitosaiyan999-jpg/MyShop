@@ -1,4 +1,5 @@
 import { ZONE_BY_ID } from "../data/zones";
+import { useProducts, useZoneImage } from "../lib/db";
 import { useShopStore } from "../store/useShopStore";
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -11,10 +12,14 @@ export function ZoneDetail() {
   const selectedId = useShopStore((s) => s.selectedId);
   const select = useShopStore((s) => s.select);
   const refocus = useShopStore((s) => s.refocusSelected);
+  const { products } = useProducts();
   const zone = selectedId ? ZONE_BY_ID.get(selectedId) : undefined;
+  const photo = useZoneImage(zone?.id ?? null);
+
   if (!zone) return null;
 
   const p = zone.position;
+  const count = products?.filter((x) => x.zoneId === zone.id).length ?? null;
 
   return (
     <div key={zone.id} className="anim-fade-up">
@@ -52,14 +57,39 @@ export function ZoneDetail() {
           <span className="block text-pine-400 text-[10px] uppercase tracking-wider">Area</span>
           <span className="text-cream-100">{CATEGORY_LABEL[zone.category]}</span>
         </div>
-        <div className="col-span-2 rounded-md bg-pine-950/60 border border-pine-700 px-2.5 py-1.5">
-          <span className="block text-pine-400 text-[10px] uppercase tracking-wider">
-            Position (shop metres)
-          </span>
-          <span className="font-mono text-cream-100">
-            x {p.x.toFixed(2)} · y {p.y.toFixed(2)} · z {p.z.toFixed(2)}
+        <div className="rounded-md bg-pine-950/60 border border-pine-700 px-2.5 py-1.5">
+          <span className="block text-pine-400 text-[10px] uppercase tracking-wider">Products</span>
+          <span className="text-cream-100">
+            {count === null ? "…" : `${count} mapped here`}
           </span>
         </div>
+        <div className="rounded-md bg-pine-950/60 border border-pine-700 px-2.5 py-1.5">
+          <span className="block text-pine-400 text-[10px] uppercase tracking-wider">Position (m)</span>
+          <span className="font-mono text-cream-100">
+            {p.x.toFixed(1)} · {p.y.toFixed(1)} · {p.z.toFixed(1)}
+          </span>
+        </div>
+      </div>
+
+      {/* Phase-14: real reference photo of this section */}
+      <div className="mt-3 rounded-lg overflow-hidden border border-pine-700">
+        {photo ? (
+          <>
+            <img src={photo} alt={`${zone.name} reference photo`} className="w-full h-28 object-cover" />
+            <p className="px-2.5 py-1.5 text-[10.5px] text-pine-300 bg-pine-950/60 flex items-center gap-1.5">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-marigold-400" aria-hidden>
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="M21 15l-5-5L5 21" />
+              </svg>
+              ખરો ફોટો · real shop photo (manage in /admin)
+            </p>
+          </>
+        ) : (
+          <p className="px-2.5 py-2 text-[10.5px] text-pine-400 border border-dashed border-pine-600 rounded-lg m-2 text-center">
+            No reference photo yet — upload one in /admin → Shop Images.
+          </p>
+        )}
       </div>
 
       <button
@@ -73,21 +103,16 @@ export function ZoneDetail() {
         Focus camera · કેમેરા ફોકસ કરો
       </button>
 
-      <div className="mt-3 rounded-lg border border-dashed border-pine-600 p-3">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[11px] font-bold tracking-wide uppercase text-pine-200">
-            Inventory slots
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {zone.shelves.map((s) => (
+          <span
+            key={s.id}
+            className="inline-flex items-center gap-1 rounded-full border border-pine-600 bg-pine-950/50 px-2 py-1 text-[10.5px] text-pine-200"
+          >
+            <span className="w-1 h-1 rounded-full bg-marigold-400" />
+            {s.nameGu}
           </span>
-          <span className="text-[10px] font-bold text-leaf-400">RESERVED · PHASE 2</span>
-        </div>
-        <div className="space-y-1.5">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-7 rounded skeleton-row" />
-          ))}
-        </div>
-        <p className="mt-2 text-[11px] text-pine-400">
-          Items mapped to this zone will appear here.
-        </p>
+        ))}
       </div>
     </div>
   );

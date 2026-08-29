@@ -22,6 +22,7 @@ export function CameraRig() {
   const view = useShopStore((s) => s.view);
   const selectedId = useShopStore((s) => s.selectedId);
   const focusNonce = useShopStore((s) => s.focusNonce);
+  const focusRequest = useShopStore((s) => s.focusRequest);
 
   const goal = useRef({
     pos: new THREE.Vector3(...VIEW_PRESETS.iso.pos),
@@ -53,6 +54,25 @@ export function CameraRig() {
     goal.current.tgt.copy(center);
     goal.current.active = true;
   }, [selectedId, focusNonce, camera]);
+
+  /* fly to the searched shelf — closer than a plain zone focus */
+  useEffect(() => {
+    if (!focusRequest) return;
+    const zone = ZONE_BY_ID.get(focusRequest.zoneId);
+    if (!zone) return;
+    const shelf = zone.shelves.find((s) => s.id === focusRequest.shelfId);
+    const cy = shelf ? shelf.y : zone.position.y;
+    const center = new THREE.Vector3(zone.position.x, cy, zone.position.z);
+    const dir = camera.position.clone().sub(center);
+    dir.y = 0;
+    if (dir.lengthSq() < 0.01) dir.set(0.5, 0, 1);
+    dir.normalize();
+    const dist = Math.max(2.3, zone.cameraDistance * 0.78);
+    goal.current.pos.copy(center).addScaledVector(dir, dist);
+    goal.current.pos.y = cy + dist * 0.42 + 0.35;
+    goal.current.tgt.copy(center);
+    goal.current.active = true;
+  }, [focusRequest, camera]);
 
   useFrame((_, delta) => {
     const c = controls.current;

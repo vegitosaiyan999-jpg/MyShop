@@ -1,13 +1,21 @@
 import { create } from "zustand";
 import type { ViewPreset } from "../types";
 
+export interface FocusRequest {
+  zoneId: string;
+  shelfId: string;
+  nonce: number;
+}
+
 interface ShopState {
   selectedId: string | null;
   hoveredId: string | null;
   view: ViewPreset;
-  /** bumped when the user asks to re-focus the selected zone */
+  flightNonce: number;
   focusNonce: number;
   drawerOpen: boolean;
+  /** Phase 2 — exact shelf the worker searched for (drives glow + beacon + camera). */
+  focusRequest: FocusRequest | null;
 
   select: (id: string | null) => void;
   toggleSelect: (id: string) => void;
@@ -15,6 +23,8 @@ interface ShopState {
   setView: (v: ViewPreset) => void;
   refocusSelected: () => void;
   setDrawerOpen: (open: boolean) => void;
+  /** worker pressed "Show Location" on a search result */
+  showLocation: (zoneId: string, shelfId: string) => void;
 }
 
 const isMobileWidth = () =>
@@ -24,14 +34,19 @@ export const useShopStore = create<ShopState>((set, get) => ({
   selectedId: null,
   hoveredId: null,
   view: "iso",
+  flightNonce: 0,
   focusNonce: 0,
   drawerOpen: false,
+  focusRequest: null,
 
   select: (id) =>
     set((s) => ({
       selectedId: id,
-      // on phones, open the drawer so workers immediately see zone info
+      hoveredId: id === null ? null : s.hoveredId,
+      // a plain zone click clears any shelf-level search focus
+      focusRequest: null,
       drawerOpen: id !== null && isMobileWidth() ? true : s.drawerOpen,
+      flightNonce: id !== null ? s.flightNonce + 1 : s.flightNonce,
     })),
 
   toggleSelect: (id) => {
@@ -40,7 +55,21 @@ export const useShopStore = create<ShopState>((set, get) => ({
   },
 
   hover: (id) => set({ hoveredId: id }),
-  setView: (v) => set({ view: v }),
-  refocusSelected: () => set((s) => ({ focusNonce: s.focusNonce + 1 })),
+  setView: (v) =>
+    set((s) => ({ view: v, flightNonce: s.flightNonce + 1 })),
+  refocusSelected: () =>
+    set((s) => ({
+      focusNonce: s.focusNonce + 1,
+      flightNonce: s.flightNonce + 1,
+    })),
   setDrawerOpen: (open) => set({ drawerOpen: open }),
+
+  showLocation: (zoneId, shelfId) =>
+    set((s) => ({
+      selectedId: zoneId,
+      focusRequest: { zoneId, shelfId, nonce: s.focusNonce + 1 },
+      focusNonce: s.focusNonce + 1,
+      // keep the 3D view clear on phones — the beacon tells the story
+      drawerOpen: false,
+    })),
 }));

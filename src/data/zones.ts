@@ -1,4 +1,10 @@
-import type { ShopZone, ZoneCategory, ZoneGroup } from "../types";
+import type {
+  CategoryDef,
+  Shelf,
+  ShopZone,
+  ZoneCategory,
+  ZoneGroup,
+} from "../types";
 
 /**
  * Shop coordinate system ( metres, origin at room centre ):
@@ -7,8 +13,27 @@ import type { ShopZone, ZoneCategory, ZoneGroup } from "../types";
  *   Y  :  0 (floor)      … +3.4 (ceiling)
  *
  * Zone `position` is the centre of the zone volume, `bounds` its size.
- * `items` stays empty in Phase 1 — inventory IDs will be mapped here later.
+ *
+ * `shelves` are the human-readable tiers inside a zone. Their `y` values
+ * mirror the 3D fixture geometry: racks compute shelf heights with
+ * `0.1 + ((i+1)/(n+0.35)) * (height-0.3)`, so the numbers below are those
+ * exact world-space heights — camera framing + highlights line up with
+ * the real shelves in the model.
  */
+
+/* shelf heights copied from the fixture builder math */
+const RACK4_22 = [0.537, 0.974, 1.41, 1.847]; // 4 shelves, height 2.2 (candy, chocolate)
+const RACK4_23 = [0.56, 1.02, 1.479, 1.939]; // 4 shelves, height 2.3 (right rack)
+const RACK3_21 = [0.639, 1.176, 1.713]; // 3 shelves, height 2.1 (biscuit)
+const RACK4_25 = [0.605, 1.109, 1.614, 2.118]; // 4 shelves, height 2.5 (back rack)
+
+const rackShelves = (ys: number[]): Shelf[] => [
+  { id: "top", name: "Top Shelf", nameGu: "સૌથી ઉપરની છાજલી", y: ys[3] ?? ys[ys.length - 1] },
+  { id: "upper", name: "Upper Shelf", nameGu: "ઉપરની છાજલી", y: ys[2] },
+  { id: "middle", name: "Middle Shelf", nameGu: "વચ્ચેની છાજલી", y: ys[1] },
+  { id: "bottom", name: "Bottom Shelf", nameGu: "નીચેની છાજલી", y: ys[0] },
+];
+
 export const SHOP_ZONES: ShopZone[] = [
   {
     id: "front-glass-cabinet",
@@ -23,6 +48,12 @@ export const SHOP_ZONES: ShopZone[] = [
     accent: "#57b8a6",
     cameraDistance: 4.6,
     tags: ["chips", "display", "glass", "કાચ", "ચિપ્સ"],
+    shelves: [
+      { id: "top-jars", name: "Top (Candy Jars)", nameGu: "ઉપરની બરણીઓ", y: 1.22 },
+      { id: "glass-case", name: "Glass Case", nameGu: "કાચનું ખાનું", y: 0.965 },
+      { id: "mid-tray", name: "Middle Tray", nameGu: "વચ્ચેની ટ્રે", y: 0.77 },
+      { id: "base", name: "Base Cabinet", nameGu: "પાયાનું ખાનું", y: 0.36 },
+    ],
     items: [],
   },
   {
@@ -38,6 +69,10 @@ export const SHOP_ZONES: ShopZone[] = [
     accent: "#c9803a",
     cameraDistance: 4.4,
     tags: ["billing", "cash", "scale", "ગલ્લો", "કાંટો"],
+    shelves: [
+      { id: "counter-top", name: "Counter Top", nameGu: "ગલ્લા પર", y: 0.94 },
+      { id: "under", name: "Under Counter", nameGu: "ગલ્લા નીચે", y: 0.44 },
+    ],
     items: [],
   },
   {
@@ -52,6 +87,10 @@ export const SHOP_ZONES: ShopZone[] = [
     accent: "#4a9fd8",
     cameraDistance: 4.2,
     tags: ["cold drinks", "water", "juice", "ઠંડુ", "પીણાં"],
+    shelves: [
+      { id: "top-row", name: "Top Row", nameGu: "ઉપરની હાર", y: 1.15 },
+      { id: "bottom-row", name: "Bottom Row", nameGu: "નીચેની હાર", y: 0.55 },
+    ],
     items: [],
   },
   {
@@ -66,6 +105,7 @@ export const SHOP_ZONES: ShopZone[] = [
     accent: "#e4572e",
     cameraDistance: 4.0,
     tags: ["toffee", "lollipop", "candy", "સોનપરી", "ટૉફી"],
+    shelves: rackShelves(RACK4_22),
     items: [],
   },
   {
@@ -80,6 +120,7 @@ export const SHOP_ZONES: ShopZone[] = [
     accent: "#8a5a3b",
     cameraDistance: 4.0,
     tags: ["chocolate", "bars", "ચોકલેટ"],
+    shelves: rackShelves(RACK4_22),
     items: [],
   },
   {
@@ -94,6 +135,12 @@ export const SHOP_ZONES: ShopZone[] = [
     accent: "#f0a53c",
     cameraDistance: 4.2,
     tags: ["namkeen", "farsan", "નમકીન", "ફરસાણ", "ગાંઠિયા"],
+    shelves: [
+      { id: "top-strip", name: "Top Hanging Strip", nameGu: "ઉપરની લટકતી પટ્ટી", y: 1.95 },
+      { id: "mid-strip", name: "Middle Strip", nameGu: "વચ્ચેની લટકતી પટ્ટી", y: 1.45 },
+      { id: "low-strip", name: "Lower Strip", nameGu: "નીચેની લટકતી પટ્ટી", y: 0.95 },
+      { id: "bottom", name: "Bottom Shelf", nameGu: "નીચેની છાજલી", y: 0.4 },
+    ],
     items: [],
   },
   {
@@ -108,6 +155,7 @@ export const SHOP_ZONES: ShopZone[] = [
     accent: "#e07b39",
     cameraDistance: 4.4,
     tags: ["chips", "noodles", "wafer", "ચિપ્સ", "નૂડલ્સ"],
+    shelves: rackShelves(RACK4_23),
     items: [],
   },
   {
@@ -122,6 +170,11 @@ export const SHOP_ZONES: ShopZone[] = [
     accent: "#d9a520",
     cameraDistance: 4.2,
     tags: ["biscuit", "cookies", "રસ્ક", "બિસ્કિટ"],
+    shelves: [
+      { id: "top", name: "Top Shelf", nameGu: "ઉપરની છાજલી", y: RACK3_21[2] },
+      { id: "middle", name: "Middle Shelf", nameGu: "વચ્ચેની છાજલી", y: RACK3_21[1] },
+      { id: "bottom", name: "Bottom Shelf", nameGu: "નીચેની છાજલી", y: RACK3_21[0] },
+    ],
     items: [],
   },
   {
@@ -137,6 +190,13 @@ export const SHOP_ZONES: ShopZone[] = [
     accent: "#7c9a62",
     cameraDistance: 6.8,
     tags: ["wholesale", "oil", "ghee", "જથ્થો", "કરિયાણું"],
+    shelves: [
+      { id: "top", name: "Top Row", nameGu: "ઉપરની હાર", y: RACK4_25[3] },
+      { id: "mixed", name: "Mixed Boxes", nameGu: "મિશ્ર બૉક્સ", y: RACK4_25[2] },
+      { id: "oil-tins", name: "Oil Tins Row", nameGu: "તેલના ડબ્બા", y: RACK4_25[1] },
+      { id: "grocery", name: "Grocery Boxes", nameGu: "કરિયાણાના બૉક્સ", y: RACK4_25[0] },
+      { id: "cartons", name: "Bottom Cartons", nameGu: "નીચેના કાર્ટન", y: 0.11 },
+    ],
     items: [],
   },
   {
@@ -151,6 +211,7 @@ export const SHOP_ZONES: ShopZone[] = [
     accent: "#a3794a",
     cameraDistance: 6.4,
     tags: ["loft", "seasonal", "લૉફ્ટ", "મોસમી"],
+    shelves: [{ id: "loft", name: "Loft", nameGu: "લૉફ્ટ પર", y: 2.6 }],
     items: [],
   },
   {
@@ -165,6 +226,10 @@ export const SHOP_ZONES: ShopZone[] = [
     accent: "#b08a5e",
     cameraDistance: 4.8,
     tags: ["sacks", "atta", "rice", "કોથળા", "લોટ", "ચોખા"],
+    shelves: [
+      { id: "atta", name: "Atta Bags", nameGu: "લોટની થેલીઓ", y: 0.5 },
+      { id: "sacks", name: "Open Sacks", nameGu: "ખુલ્લા કોથળા", y: 0.25 },
+    ],
     items: [],
   },
 ];
@@ -172,6 +237,26 @@ export const SHOP_ZONES: ShopZone[] = [
 export const ZONE_BY_ID: ReadonlyMap<string, ShopZone> = new Map(
   SHOP_ZONES.map((z) => [z.id, z]),
 );
+
+export const getZone = (id: string): ShopZone | undefined => ZONE_BY_ID.get(id);
+
+export const getShelf = (zoneId: string, shelfId: string): Shelf | undefined =>
+  ZONE_BY_ID.get(zoneId)?.shelves.find((s) => s.id === shelfId);
+
+export const CATEGORIES: CategoryDef[] = [
+  { id: "candy", label: "Candy", labelGu: "કેન્ડી" },
+  { id: "chocolate", label: "Chocolate", labelGu: "ચોકલેટ" },
+  { id: "biscuit", label: "Biscuit", labelGu: "બિસ્કિટ" },
+  { id: "namkeen", label: "Namkeen", labelGu: "નમકીન" },
+  { id: "instant", label: "Instant Food", labelGu: "ઇન્સ્ટન્ટ" },
+  { id: "cold-drink", label: "Cold Drink", labelGu: "ઠંડા પીણાં" },
+  { id: "grocery", label: "Grocery", labelGu: "કરિયાણું" },
+  { id: "household", label: "Household", labelGu: "ઘરવપરાશ" },
+  { id: "other", label: "Other", labelGu: "અન્ય" },
+];
+
+export const categoryOf = (id: string): CategoryDef =>
+  CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[CATEGORIES.length - 1];
 
 const CATEGORY_META: Record<
   ZoneCategory,
