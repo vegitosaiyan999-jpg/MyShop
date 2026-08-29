@@ -15,7 +15,7 @@ export function Sidebar() {
             Product search
           </span>
           <span className="text-[10px] font-bold text-leaf-400 bg-leaf-600/15 border border-leaf-500/40 rounded px-1.5 py-0.5">
-            LIVE · PHASE 2
+            LIVE · VOICE + PHOTO
           </span>
         </div>
         <SearchPanel variant="sidebar" />

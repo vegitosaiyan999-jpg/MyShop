@@ -153,6 +153,14 @@ canvas {
     transform: translateY(0) scale(1);
   }
 }
+@keyframes mic-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(228, 87, 46, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(228, 87, 46, 0);
+  }
+}
 
 .anim-fade-up {
   animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -171,6 +179,9 @@ canvas {
 }
 .toast-in {
   animation: toast-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.mic-live {
+  animation: mic-ring 1.1s ease-out infinite;
 }
 .live-dot {
   animation: blink-dot 2.2s ease-in-out infinite;

@@ -263,3 +263,57 @@ export function ImageField({
     </Field>
   );
 }
+
+/* ================= photo lightbox (workers + admin) ================= */
+
+export interface LightboxData {
+  src: string;
+  title: string;
+  subtitle?: string;
+}
+
+export function Lightbox({ data, onClose }: { data: LightboxData; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label={data.title}
+    >
+      <div className="absolute inset-0 bg-black/85 anim-fade-in" onClick={onClose} />
+      <figure className="relative w-full sm:max-w-3xl anim-pop">
+        <div className="relative bg-pine-950 rounded-t-2xl sm:rounded-2xl border border-pine-600 overflow-hidden shadow-2xl">
+          <img
+            src={data.src}
+            alt={data.title}
+            loading="lazy"
+            className="w-full max-h-[72vh] object-contain bg-pine-950"
+          />
+          <button
+            onClick={onClose}
+            aria-label="Close photo · બંધ કરો"
+            className="absolute top-2.5 right-2.5 grid place-items-center w-10 h-10 rounded-full bg-pine-950/85 border border-pine-600 text-cream-100 hover:text-marigold-300 hover:border-marigold-500/70 transition-colors"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <figcaption className="px-4 py-3 rounded-b-2xl sm:rounded-b-xl bg-pine-900/95 sm:bg-pine-900 border-x border-b border-pine-600 sm:border">
+          <p className="font-display font-bold text-cream-50 leading-tight">{data.title}</p>
+          {data.subtitle && (
+            <p className="text-[12.5px] text-pine-300 mt-0.5 leading-snug">{data.subtitle}</p>
+          )}
+        </figcaption>
+      </figure>
+    </div>
+  );
+}

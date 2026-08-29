@@ -95,22 +95,23 @@ interface MediaRec {
 }
 
 const SAMPLE: Product[] = [
-  { id: "pulse-mango", name: "Pulse Mango", nameGu: "પલ્સ મેંગો", category: "candy", zoneId: "candy-section", shelfId: "middle", notes: "ખૂબ ચાલે છે — સ્ટોક જલદી ખાલી થાય", hasImage: false, updatedAt: 0 },
-  { id: "pulse-orange", name: "Pulse Orange", nameGu: "પલ્સ ઓરેન્જ", category: "candy", zoneId: "candy-section", shelfId: "bottom", hasImage: false, updatedAt: 0 },
-  { id: "alpenliebe", name: "Alpenliebe Toffee", nameGu: "આલ્પેનલીબી ટૉફી", category: "candy", zoneId: "candy-section", shelfId: "upper", hasImage: false, updatedAt: 0 },
-  { id: "mango-bite", name: "Mango Bite", nameGu: "મેંગો બાઇટ", category: "candy", zoneId: "candy-section", shelfId: "top", hasImage: false, updatedAt: 0 },
-  { id: "kitkat", name: "KitKat", nameGu: "કિટકેટ", category: "chocolate", zoneId: "chocolate-section", shelfId: "upper", notes: "ફ્રિજમાં ના રાખવું", hasImage: false, updatedAt: 0 },
-  { id: "perk", name: "Perk", nameGu: "પર્ક", category: "chocolate", zoneId: "chocolate-section", shelfId: "middle", hasImage: false, updatedAt: 0 },
-  { id: "parle-g", name: "Parle-G", nameGu: "પાર્લે-જી", category: "biscuit", zoneId: "biscuit-section", shelfId: "middle", hasImage: false, updatedAt: 0 },
-  { id: "good-day", name: "Good Day Cashew", nameGu: "ગુડ ડે કાજુ", category: "biscuit", zoneId: "biscuit-section", shelfId: "bottom", hasImage: false, updatedAt: 0 },
-  { id: "aloo-bhujia", name: "Haldiram Aloo Bhujia", nameGu: "હલ્દીરામ આલુભૂજિયું", category: "namkeen", zoneId: "left-side-rack", shelfId: "mid-strip", hasImage: false, updatedAt: 0 },
-  { id: "ratlami-sev", name: "Ratlami Sev", nameGu: "રતલામી સેવ", category: "namkeen", zoneId: "left-side-rack", shelfId: "top-strip", hasImage: false, updatedAt: 0 },
-  { id: "maggi", name: "Maggi Noodles", nameGu: "મેગી નૂડલ્સ", category: "instant", zoneId: "right-side-rack", shelfId: "middle", hasImage: false, updatedAt: 0 },
-  { id: "thums-up", name: "Thums Up 750ml", nameGu: "થમ્સ અપ", category: "cold-drink", zoneId: "cold-drink-fridge", shelfId: "top-row", hasImage: false, updatedAt: 0 },
-  { id: "fortune-oil", name: "Fortune Oil 1L", nameGu: "ફોર્ચ્યુન તેલ", category: "grocery", zoneId: "back-storage-rack", shelfId: "oil-tins", hasImage: false, updatedAt: 0 },
-  { id: "toor-dal", name: "Toor Dal 1kg", nameGu: "તુવેર દાળ", category: "grocery", zoneId: "back-storage-rack", shelfId: "grocery", hasImage: false, updatedAt: 0 },
-  { id: "chakki-atta", name: "Chakki Atta 10kg", nameGu: "ચક્કીનો લોટ", category: "grocery", zoneId: "floor-storage", shelfId: "atta", hasImage: false, updatedAt: 0 },
-  { id: "madhur-sugar", name: "Madhur Sugar 5kg", nameGu: "ખાંડ", category: "grocery", zoneId: "floor-storage", shelfId: "sacks", hasImage: false, updatedAt: 0 },
+  { id: "pulse-mango", name: "Pulse Mango", nameGu: "પલ્સ મેંગો", aliases: ["Pulse", "Pulse Keri", "Mango Pulse", "પલ્સ કેરી"], category: "candy", zoneId: "candy-section", shelfId: "middle", notes: "ખૂબ ચાલે છે — સ્ટોક જલદી ખાલી થાય", hasImage: false, updatedAt: 0 },
+  { id: "pulse-orange", name: "Pulse Orange", nameGu: "પલ્સ ઓરેન્જ", aliases: ["Pulse"], category: "candy", zoneId: "candy-section", shelfId: "bottom", hasImage: false, updatedAt: 0 },
+  { id: "alpenliebe", name: "Alpenliebe Toffee", nameGu: "આલ્પેનલીબી ટૉફી", aliases: ["Alpenliebe"], category: "candy", zoneId: "candy-section", shelfId: "upper", hasImage: false, updatedAt: 0 },
+  { id: "mango-bite", name: "Mango Bite", nameGu: "મેંગો બાઇટ", aliases: ["Bite", "મેંગો બાઈટ"], category: "candy", zoneId: "candy-section", shelfId: "top", hasImage: false, updatedAt: 0 },
+  { id: "kitkat", name: "KitKat", nameGu: "કિટકેટ", aliases: ["Kit Kat", "Kitkat 4F"], category: "chocolate", zoneId: "chocolate-section", shelfId: "upper", notes: "ફ્રિજમાં ના રાખવું", hasImage: false, updatedAt: 0 },
+  { id: "perk", name: "Perk", nameGu: "પર્ક", aliases: [], category: "chocolate", zoneId: "chocolate-section", shelfId: "middle", hasImage: false, updatedAt: 0 },
+  { id: "dairy-milk", name: "Cadbury Dairy Milk", nameGu: "ડેરી મિલ્ક", aliases: ["Dairy Milk", "Dairy", "Cadbury", "Dairy Milk Chocolate"], category: "chocolate", zoneId: "chocolate-section", shelfId: "middle", hasImage: false, updatedAt: 0 },
+  { id: "parle-g", name: "Parle-G", nameGu: "પાર્લે-જી", aliases: ["Parle", "Parleg", "પાર્લે જી"], category: "biscuit", zoneId: "biscuit-section", shelfId: "middle", hasImage: false, updatedAt: 0 },
+  { id: "good-day", name: "Good Day Cashew", nameGu: "ગુડ ડે કાજુ", aliases: ["Good Day"], category: "biscuit", zoneId: "biscuit-section", shelfId: "bottom", hasImage: false, updatedAt: 0 },
+  { id: "aloo-bhujia", name: "Haldiram Aloo Bhujia", nameGu: "હલ્દીરામ આલુભૂજિયું", aliases: ["Bhujia", "Haldiram", "ભૂજિયું"], category: "namkeen", zoneId: "left-side-rack", shelfId: "mid-strip", hasImage: false, updatedAt: 0 },
+  { id: "ratlami-sev", name: "Ratlami Sev", nameGu: "રતલામી સેવ", aliases: ["Ratlami"], category: "namkeen", zoneId: "left-side-rack", shelfId: "top-strip", hasImage: false, updatedAt: 0 },
+  { id: "maggi", name: "Maggi Noodles", nameGu: "મેગી નૂડલ્સ", aliases: ["Maggi", "2 Minute", "2min", "મેગી"], category: "instant", zoneId: "right-side-rack", shelfId: "middle", hasImage: false, updatedAt: 0 },
+  { id: "thums-up", name: "Thums Up 750ml", nameGu: "થમ્સ અપ", aliases: ["Thums Up", "Cold Drink"], category: "cold-drink", zoneId: "cold-drink-fridge", shelfId: "top-row", hasImage: false, updatedAt: 0 },
+  { id: "fortune-oil", name: "Fortune Oil 1L", nameGu: "ફોર્ચ્યુન તેલ", aliases: ["Fortune", "સનફ્લાવર તેલ"], category: "grocery", zoneId: "back-storage-rack", shelfId: "oil-tins", hasImage: false, updatedAt: 0 },
+  { id: "toor-dal", name: "Toor Dal 1kg", nameGu: "તુવેર દાળ", aliases: ["Toor", "તુવેર"], category: "grocery", zoneId: "back-storage-rack", shelfId: "grocery", hasImage: false, updatedAt: 0 },
+  { id: "chakki-atta", name: "Chakki Atta 10kg", nameGu: "ચક્કીનો લોટ", aliases: ["Atta", "લોટ"], category: "grocery", zoneId: "floor-storage", shelfId: "atta", hasImage: false, updatedAt: 0 },
+  { id: "madhur-sugar", name: "Madhur Sugar 5kg", nameGu: "ખાંડ", aliases: ["Sugar", "Cheeni", "ચીની", "ખાંડ"], category: "grocery", zoneId: "floor-storage", shelfId: "sacks", hasImage: false, updatedAt: 0 },
 ];
 
 /* Reference photos (Phase-14 location photos). Remote URLs seed the media
@@ -160,6 +161,21 @@ export async function listProducts(): Promise<Product[]> {
   return all.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** Trim, de-duplicate (case-insensitively) and drop empty aliases. */
+export function cleanAliases(list: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of list) {
+    const t = raw.trim();
+    if (!t) continue;
+    const k = t.toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(t);
+  }
+  return out;
+}
+
 const slug = (s: string) =>
   s
     .toLowerCase()
@@ -192,6 +208,7 @@ export async function saveProduct(
   const rec: Product = {
     ...input,
     name: input.name.trim(),
+    aliases: cleanAliases(input.aliases ?? []),
     id,
     hasImage,
     updatedAt: Date.now(),

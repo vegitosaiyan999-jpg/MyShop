@@ -62,6 +62,8 @@ export interface Product {
   id: string;
   name: string;
   nameGu?: string;
+  /** Spoken / alternate names workers might say or type (Phase 3) */
+  aliases: string[];
   category: string;
   zoneId: string;
   shelfId: string;
@@ -73,6 +75,7 @@ export interface Product {
 export interface ProductInput {
   name: string;
   nameGu?: string;
+  aliases?: string[];
   category: string;
   zoneId: string;
   shelfId: string;

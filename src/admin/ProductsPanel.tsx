@@ -14,6 +14,7 @@ import {
 const emptyForm: ProductInput = {
   name: "",
   nameGu: "",
+  aliases: [],
   category: "candy",
   zoneId: "candy-section",
   shelfId: "middle",
@@ -30,6 +31,8 @@ function ProductForm({
   onClose: () => void;
 }) {
   const [form, setForm] = useState<ProductInput>(initial);
+  const [aliases, setAliases] = useState<string[]>(initial.aliases ?? []);
+  const [aliasDraft, setAliasDraft] = useState("");
   const [imageBlob, setImageBlob] = useState<Blob | null>(null);
   const [removeImage, setRemoveImage] = useState(false);
   const [existingImg, setExistingImg] = useState<string | null>(null);
@@ -49,6 +52,17 @@ function ProductForm({
       live = false;
     };
   }, [editingId]);
+
+  const addAlias = () => {
+    const t = aliasDraft.trim();
+    if (!t) return;
+    if (aliases.some((a) => a.toLowerCase() === t.toLowerCase())) {
+      setAliasDraft("");
+      return;
+    }
+    setAliases((xs) => [...xs, t]);
+    setAliasDraft("");
+  };
 
   /* keep shelf valid when zone changes */
   const setZone = (zoneId: string) => {
@@ -77,7 +91,7 @@ function ProductForm({
     }
     setBusy(true);
     try {
-      await saveProduct(form, {
+      await saveProduct({ ...form, aliases }, {
         id: editingId ?? undefined,
         imageBlob,
         removeImage,
@@ -137,6 +151,55 @@ function ProductForm({
               />
             </Field>
           </div>
+
+          <Field label="Aliases (spoken names)" gu="બીજા નામ" optional>
+            <div className="flex gap-1.5">
+              <input
+                className={inputCls}
+                value={aliasDraft}
+                onChange={(e) => setAliasDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addAlias();
+                  }
+                }}
+                placeholder="e.g. Dairy Milk, Pulse Keri"
+              />
+              <button
+                type="button"
+                onClick={addAlias}
+                className="shrink-0 rounded-lg border border-pine-600 px-3.5 text-sm font-bold text-cream-100 hover:border-marigold-500/70 hover:text-marigold-300 transition-colors"
+              >
+                Add
+              </button>
+            </div>
+            {aliases.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {aliases.map((a) => (
+                  <span
+                    key={a}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-pine-600 bg-pine-950/60 pl-3 pr-1.5 py-1 text-[12px] font-semibold text-cream-100"
+                  >
+                    {a}
+                    <button
+                      type="button"
+                      onClick={() => setAliases((xs) => xs.filter((x) => x !== a))}
+                      aria-label={`Remove alias ${a}`}
+                      className="grid place-items-center w-4.5 h-4.5 rounded-full text-pine-300 hover:text-chili-400 hover:bg-pine-800 transition-colors"
+                    >
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+                        <path d="M6 6l12 12M18 6L6 18" />
+                      </svg>
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            <p className="mt-1.5 text-[11px] text-pine-400 leading-snug">
+              Workers can search by any of these names · કામદાર આ નામથી પણ શોધી શકશે.
+            </p>
+          </Field>
 
           <Field label="Category" gu="પ્રકાર">
             <select
@@ -287,6 +350,7 @@ export function ProductsPanel() {
       input: {
         name: p.name,
         nameGu: p.nameGu ?? "",
+        aliases: p.aliases ?? [],
         category: p.category,
         zoneId: p.zoneId,
         shelfId: p.shelfId,
@@ -392,15 +456,22 @@ export function ProductsPanel() {
                       <td className="px-4 py-3">
                         <p className="text-sm font-semibold text-cream-50">{p.name}</p>
                         {p.nameGu && <p className="text-[11.5px] text-pine-300">{p.nameGu}</p>}
-                        {p.hasImage && (
-                          <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-bold text-leaf-400">
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
-                              <rect x="3" y="3" width="18" height="18" rx="2" />
-                              <circle cx="8.5" cy="8.5" r="1.5" />
-                            </svg>
-                            PHOTO
-                          </span>
-                        )}
+                        <span className="flex items-center gap-2 mt-0.5">
+                          {p.hasImage && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-leaf-400">
+                              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
+                                <rect x="3" y="3" width="18" height="18" rx="2" />
+                                <circle cx="8.5" cy="8.5" r="1.5" />
+                              </svg>
+                              PHOTO
+                            </span>
+                          )}
+                          {(p.aliases?.length ?? 0) > 0 && (
+                            <span className="text-[10px] font-bold text-pine-300">
+                              {p.aliases.length} alias{p.aliases.length > 1 ? "es" : ""}
+                            </span>
+                          )}
+                        </span>
                       </td>
                       <td className="px-4 py-3 text-[12.5px] text-pine-200">
                         {cat.label}

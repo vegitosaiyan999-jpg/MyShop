@@ -23,8 +23,8 @@ interface ShopState {
   setView: (v: ViewPreset) => void;
   refocusSelected: () => void;
   setDrawerOpen: (open: boolean) => void;
-  /** worker pressed "Show Location" on a search result */
-  showLocation: (zoneId: string, shelfId: string) => void;
+  /** worker pressed "Show Location" on a search result; null clears it */
+  showLocation: (zoneId: string | null, shelfId: string | null) => void;
 }
 
 const isMobileWidth = () =>
@@ -65,11 +65,15 @@ export const useShopStore = create<ShopState>((set, get) => ({
   setDrawerOpen: (open) => set({ drawerOpen: open }),
 
   showLocation: (zoneId, shelfId) =>
-    set((s) => ({
-      selectedId: zoneId,
-      focusRequest: { zoneId, shelfId, nonce: s.focusNonce + 1 },
-      focusNonce: s.focusNonce + 1,
-      // keep the 3D view clear on phones — the beacon tells the story
-      drawerOpen: false,
-    })),
+    set((s) =>
+      zoneId === null
+        ? { selectedId: null, focusRequest: null }
+        : {
+            selectedId: zoneId,
+            focusRequest: { zoneId, shelfId: shelfId ?? "", nonce: s.focusNonce + 1 },
+            focusNonce: s.focusNonce + 1,
+            // keep the 3D view clear on phones — the beacon tells the story
+            drawerOpen: false,
+          },
+    ),
 }));
