@@ -56,6 +56,13 @@ interface ShopState {
   setDrawerOpen: (open: boolean) => void;
   /** worker pressed "Show Location" on a search result; null clears it */
   showLocation: (zoneId: string | null, shelfId: string | null) => void;
+  /** worker scanned a location QR ("I'm here") */
+  setHere: (zoneId: string) => void;
+  /** worker pressed "Clear my location" */
+  clearHere: () => void;
+  /** worker pressed "Show Route" on a result */
+  showRoute: (toZoneId: string) => void;
+  clearRoute: () => void;
 }
 
 const isMobileWidth = () =>
@@ -69,6 +76,8 @@ export const useShopStore = create<ShopState>((set, get) => ({
   focusNonce: 0,
   drawerOpen: false,
   focusRequest: null,
+  hereId: readHere(),
+  route: null,
 
   select: (id) =>
     set((s) => ({
@@ -98,13 +107,39 @@ export const useShopStore = create<ShopState>((set, get) => ({
   showLocation: (zoneId, shelfId) =>
     set((s) =>
       zoneId === null
-        ? { selectedId: null, focusRequest: null }
+        ? { selectedId: null, focusRequest: null, route: null }
         : {
             selectedId: zoneId,
             focusRequest: { zoneId, shelfId: shelfId ?? "", nonce: s.focusNonce + 1 },
             focusNonce: s.focusNonce + 1,
+            // a shelf focus replaces any walking route
+            route: null,
             // keep the 3D view clear on phones — the beacon tells the story
             drawerOpen: false,
           },
     ),
+
+  setHere: (zoneId) => {
+    writeHere(zoneId);
+    set((s) => ({
+      hereId: zoneId,
+      selectedId: zoneId,
+      route: null,
+      drawerOpen: isMobileWidth() ? true : s.drawerOpen,
+    }));
+  },
+
+  clearHere: () => {
+    writeHere(null);
+    set({ hereId: null, route: null });
+  },
+
+  showRoute: (toZoneId) =>
+    set((s) => ({
+      route: { from: s.hereId ?? "", to: toZoneId, nonce: s.focusNonce + 1 },
+      selectedId: toZoneId,
+      drawerOpen: false,
+    })),
+
+  clearRoute: () => set({ route: null }),
 }));

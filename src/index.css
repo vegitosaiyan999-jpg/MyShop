@@ -183,6 +183,13 @@ canvas {
 .mic-live {
   animation: mic-ring 1.1s ease-out infinite;
 }
+@keyframes scanline {
+  0%, 100% { top: 8%; }
+  50% { top: 88%; }
+}
+@keyframes route-dash {
+  to { stroke-dashoffset: -24; }
+}
 .live-dot {
   animation: blink-dot 2.2s ease-in-out infinite;
 }

@@ -4,8 +4,9 @@ import { isAuthed, lockRemainingMs, login, logout } from "../auth/gate";
 import { inputCls } from "../components/ui";
 import { ProductsPanel } from "./ProductsPanel";
 import { ShopImagesPanel } from "./ShopImagesPanel";
+import { QrPanel } from "./QrPanel";
 
-type Tab = "products" | "images";
+type Tab = "products" | "images" | "qr";
 
 function AdminLogin({ onLogin }: { onLogin: () => void }) {
   const [username, setUsername] = useState("");
@@ -189,6 +190,7 @@ export function AdminPage() {
               [
                 { id: "products", label: "Products", gu: "પ્રોડક્ટ" },
                 { id: "images", label: "Shop Images", gu: "દુકાનના ફોટા" },
+                { id: "qr", label: "Location QR Codes", gu: "લોકેશન QR" },
               ] as Array<{ id: Tab; label: string; gu: string }>
             ).map((t) => (
               <button
@@ -208,7 +210,7 @@ export function AdminPage() {
       </header>
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-5">
-        {tab === "products" ? <ProductsPanel /> : <ShopImagesPanel />}
+        {tab === "products" ? <ProductsPanel /> : tab === "images" ? <ShopImagesPanel /> : <QrPanel />}
       </main>
     </div>
   );

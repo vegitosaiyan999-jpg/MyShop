@@ -5,6 +5,7 @@ import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { useShopStore } from "../../store/useShopStore";
 import { ZONE_BY_ID } from "../../data/zones";
+import { approachPoint } from "../../lib/route";
 import type { ViewPreset } from "../../types";
 
 export const VIEW_PRESETS: Record<
@@ -73,6 +74,21 @@ export function CameraRig() {
     goal.current.tgt.copy(center);
     goal.current.active = true;
   }, [focusRequest, camera]);
+
+  /* Phase 4 — when a walking route is shown, pull back to frame both ends.
+     Declared last so it overrides the plain zone-focus flight. */
+  const route = useShopStore((s) => s.route);
+  useEffect(() => {
+    if (!route) return;
+    const a = approachPoint(route.from);
+    const b = approachPoint(route.to);
+    const mid = new THREE.Vector3((a.x + b.x) / 2, 0.5, (a.z + b.z) / 2);
+    const span = Math.hypot(a.x - b.x, a.z - b.z);
+    const h = Math.max(7, 5 + span * 0.55);
+    goal.current.pos.set(mid.x + 1.5, h, mid.z + h * 0.72);
+    goal.current.tgt.copy(mid);
+    goal.current.active = true;
+  }, [route]);
 
   useFrame((_, delta) => {
     const c = controls.current;

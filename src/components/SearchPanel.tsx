@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Product } from "../types";
 import { categoryOf, getShelf, getZone } from "../data/zones";
 import { searchProducts, suggestProducts } from "../lib/search";
+import { proximity } from "../lib/route";
 import { productImageUrl, useProducts, useZoneImage } from "../lib/db";
 import {
   getFreqCounts,
@@ -35,6 +36,8 @@ function ResultCard({
   onPhoto: (d: LightboxData) => void;
 }) {
   const showLocation = useShopStore((s) => s.showLocation);
+  const showRoute = useShopStore((s) => s.showRoute);
+  const hereId = useShopStore((s) => s.hereId);
   const zone = getZone(product.zoneId);
   const shelf = getShelf(product.zoneId, product.shelfId);
   const cat = categoryOf(product.category);
@@ -60,6 +63,14 @@ function ResultCard({
     recordFrequent(product.id);
     showLocation(product.zoneId, product.shelfId);
   };
+
+  const canRoute = Boolean(hereId) && hereId !== product.zoneId;
+  const routeIt = () => {
+    recordRecent(query);
+    recordFrequent(product.id);
+    if (hereId) showRoute(product.zoneId);
+  };
+  const cols = 1 + (zonePhoto ? 1 : 0) + (canRoute ? 1 : 0);
 
   return (
     <li className="anim-fade-up rounded-xl border border-pine-600 bg-pine-850/80 p-3.5 hover:border-pine-500 transition-colors">
@@ -103,6 +114,15 @@ function ResultCard({
               {zone.name}
               {shelf ? ` · ${shelf.name}` : ""}
             </p>
+            {hereId && (
+              <p className="mt-1 text-[11px] font-semibold leading-tight pl-[21px] truncate text-leaf-400">
+                {proximity(hereId, product.zoneId) === "same"
+                  ? "તમે ત્યાં જ છો · you're already there"
+                  : proximity(hereId, product.zoneId) === "near"
+                    ? "પાસેનો વિભાગ · nearby section"
+                    : "સામેની બાજુએ · across the shop"}
+              </p>
+            )}
           </div>
 
           {product.notes && (
@@ -113,7 +133,11 @@ function ResultCard({
         </div>
       </div>
 
-      <div className={`mt-2.5 grid gap-1.5 ${zonePhoto ? "grid-cols-2" : "grid-cols-1"}`}>
+      <div
+        className={`mt-2.5 grid gap-1.5 ${
+          cols === 3 ? "grid-cols-3" : cols === 2 ? "grid-cols-2" : "grid-cols-1"
+        }`}
+      >
         <button
           onClick={locate}
           className="min-h-[48px] flex items-center justify-center gap-2 rounded-lg bg-marigold-500 hover:bg-marigold-400 active:scale-[0.98] text-pine-950 font-display font-bold text-sm py-3 transition-all shadow-[0_3px_0_rgba(0,0,0,0.3)]"
@@ -127,6 +151,22 @@ function ResultCard({
             <span className="block text-[10.5px] font-semibold opacity-80 mt-0.5">જગ્યા બતાવો</span>
           </span>
         </button>
+        {canRoute && (
+          <button
+            onClick={routeIt}
+            className="min-h-[48px] flex items-center justify-center gap-2 rounded-lg bg-leaf-500 hover:bg-leaf-400 active:scale-[0.98] text-cream-50 font-display font-bold text-sm py-3 transition-all shadow-[0_3px_0_rgba(0,0,0,0.3)]"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <circle cx="6" cy="19" r="2" />
+              <circle cx="18" cy="5" r="2" />
+              <path d="M8 19h6a4 4 0 0 0 0-8H10a4 4 0 0 1 0-8h6" strokeDasharray="3 3" />
+            </svg>
+            <span className="leading-none">
+              Show Route
+              <span className="block text-[10.5px] font-semibold opacity-80 mt-0.5">રસ્તો બતાવો</span>
+            </span>
+          </button>
+        )}
         {zonePhoto && (
           <button
             onClick={() =>
